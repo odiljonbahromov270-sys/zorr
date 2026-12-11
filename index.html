@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="uz" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KINO-KULT // Mustaqil Kinoteatr va Film Arxivi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-espresso: #120D0A;
+            --bg-wood: #1D1510;
+            --bg-card: #241A14;
+            --amber-glow: #E59A2B;
+            --gold-bright: #F6C453;
+            --parchment: #F3EAD8;
+            --terracotta: #C85A32;
+        }
+
+        * {
+            box-sizing: border-box;
+            scrollbar-width: thin;
+            scrollbar-color: #E59A2B #120D0A;
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #120D0A; }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #F6C453, #C85A32);
+            border-radius: 99px;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg-espresso);
+            color: var(--parchment);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(circle at 20% 8%, rgba(229, 154, 43, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 82% 18%, rgba(200, 90, 50, 0.11) 0%, transparent 45%),
+                repeating-linear-gradient(
+                    90deg,
+                    rgba(243, 234, 216, 0.012) 0px,
+                    rgba(243, 234, 216, 0.012) 1px,
+                    transparent 1px,
+                    transparent 48px
+                );
+        }
+
+        .font-cinema { font-family: 'Cinzel', serif; }
+        .font-editorial { font-family: 'Cormorant Garamond', serif; }
+        .font-mono-reel { font-family: 'JetBrains Mono', monospace; }
+
+        .wood-panel {
+            background: linear-gradient(165deg, rgba(42, 30, 23, 0.94) 0%, rgba(24, 17, 13, 0.97) 100%);
+            border: 1px solid rgba(246, 196, 83, 0.18);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 235, 190, 0.08);
+        }
+
+        .film-card {
+            background: linear-gradient(170deg, #291E17 0%, #19120E 100%);
+            border: 1px solid rgba(229, 154, 43, 0.18);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.3s ease;
+        }
+        .film-card:hover {
+            transform: translateY(-6px);
+            border-color: #F6C453;
+            box-shadow: 0 22px 44px rgba(0, 0, 0, 0.7), 0 0 26px rgba(229, 154, 43, 0.18);
+        }
+        .film-card.highlighted-film {
+            border-color: #F6C453;
+            box-shadow: 0 0 0 2px #F6C453, 0 0 35px rgba(246, 196, 83, 0.45);
+        }
+
+        /* Filmstrip Sprocket Border Accent */
+        .film-perforation {
+            background-image: radial-gradient(circle, #120D0A 45%, transparent 48%);
+            background-size: 14px 14px;
+            background-repeat: repeat-x;
+        }
+
+        .btn-amber {
+            background: linear-gradient(135deg, #F6C453, #E59A2B);
+            color: #160F0B;
+            font-weight: 700;
+            transition: all 0.22s ease;
+            box-shadow: 0 6px 20px rgba(229, 154, 43, 0.28);
+        }
+        .btn-amber:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 28px rgba(246, 196, 83, 0.45);
+        }
+
+        .genre-pill.active {
+            background: linear-gradient(135deg, #F6C453, #E59A2B);
+            color: #160F0B;
+            border-color: #F6C453;
+            font-weight: 700;
+        }
+
+        /* Projector Reel Rotation */
+        @keyframes spinReel {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .reel-spin {
+            animation: spinReel 14s linear infinite;
+        }
+
+        /* Storyboard Frame Ken Burns */
+        @keyframes frameZoom {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.06); }
+        }
+        .storyboard-animate {
+            animation: frameZoom 3.2s ease-in-out infinite alternate;
+        }
+
+        /* Cinema Seat Styling */
+        .cinema-seat {
+            transition: all 0.15s ease;
+        }
+        .cinema-seat.open:hover {
+            transform: scale(1.12);
+            border-color: #F6C453;
+        }
+        .cinema-seat.picked {
+            background: #F6C453 !important;
+            color: #120D0A !important;
+            border-color: #F6C453 !important;
+            font-weight: 800;
+            box-shadow: 0 0 12px rgba(246, 196, 83, 0.65);
+        }
+        .cinema-seat.taken {
+            background: rgba(255, 255, 255, 0.05) !important;
+            color: rgba(243, 234, 216, 0.2) !important;
+            border-color: rgba(255, 255, 255, 0.05) !important;
+            cursor: not-allowed;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up { animation: fadeUp 0.28s ease-out forwards; }
+
+        @media print {
+            body * { visibility: hidden; }
+            #ticket-stub-printable, #ticket-stub-printable * { visibility: visible; }
+            #ticket-stub-printable {
+                position: fixed;
+                inset: 0;
+                background: #FBF6EC !important;
+                color: #160F0B !important;
+                padding: 28px;
+            }
+        }
+    </style>
+</head>
+<body class="selection:bg-[#F6C453] selection:text-[#120D0A]">
+
+    <!-- ==========================================================================
+         TOP NAVIGATION BAR
+         ========================================================================== -->
+    <header class="sticky top-0 z-40 bg-[#120D0A]/92 backdrop-blur-xl border-b border-[#E59A2B]/25">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-3">
+            <!-- Brand Logo with Vintage Reel Icon -->
+            <a href="#" class="flex items-center gap-3 shrink-0 group">
+                <div class="w-11 h-11 rounded-full bg-gradient-to-br from-[#F6C453] to-[#C85A32] p-[2px]">
+                    <div class="w-full h-full bg-[#120D0A] rounded-full flex items-center justify-center">
+                        <svg class="w-7 h-7 text-[#F6C453] reel-spin" viewBox="0 0 36 36" fill="none">
+                            <circle cx="18" cy="18" r="15" stroke="currentColor" stroke-width="2.2"/>
+                            <circle cx="18" cy="18" r="4" fill="currentColor"/>
+                            <circle cx="18" cy="9" r="2.6" fill="#120D0A" stroke="currentColor" stroke-width="1.5"/>
+                            <circle cx="18" cy="27" r="2.6" fill="#120D0A" stroke="currentColor" stroke-width="1.5"/>
+                            <circle cx="9" cy="18" r="2.6" fill="#120D0A" stroke="currentColor" stroke-width="1.5"/>
+                            <circle cx="27" cy="18" r="2.6" fill="#120D0A" stroke="currentColor" stroke-width="1.5"/>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <div class="font-cinema font-bold text-xl sm:text-2xl tracking-wide leading-none text-[#F6C453]">
+                        KINO-<span class="text-[#F3EAD8]">KULT</span>
+                    </div>
+                    <div class="text-[10px] uppercase tracking-[0.2em] text-[#D7C6AA] mt-0.5">Mustaqil Kinoteatr & Film Arxivi</div>
+                </div>
+            </a>
+
+            <!-- Section Navigation (Desktop) -->
+            <nav class="hidden md:flex items-center gap-5 text-xs font-semibold uppercase tracking-wider text-[#D7C6AA]">
+                <a href="#archive-section" class="hover:text-[#F6C453] transition">Film Arxivi</a>
+                <a href="#schedule-section" class="hover:text-[#F6C453] transition">Seanslar & Chipta</a>
+                <a href="#passport-section" class="hover:text-[#F6C453] transition">Kinopasport</a>
+            </nav>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-2">
+                <button onclick="openPassportModal()"
+                    class="px-3.5 py-2 rounded-xl bg-[#241A14] border border-[#F6C453]/40 hover:border-[#F6C453] text-xs sm:text-sm font-semibold text-[#F6C453] flex items-center gap-2 transition">
+                    <span>🛂</span>
+                    <span class="hidden sm:inline">Mening Kinopasportim</span>
+                    <span id="passport-count-badge" class="px-1.5 py-0.5 rounded-full bg-[#F6C453] text-[#120D0A] font-mono-reel text-[11px] font-bold">0</span>
+                </button>
+
+                <a href="#schedule-section"
+                    class="px-3.5 py-2 rounded-xl btn-amber text-xs sm:text-sm flex items-center gap-1.5">
+                    <span>🎟️</span>
+                    <span>Chipta Olish</span>
+                </a>
+            </div>
+        </div>
+        <!-- Filmstrip Sprocket Accent Line -->
+        <div class="h-2.5 bg-[#1D1510] film-perforation border-t border-[#E59A2B]/15"></div>
+    </header>
+
+    <!-- ==========================================================================
+         HERO SECTION — INDEPENDENT CINEMA CLUB & CURATED ARCHIVE
+         ========================================================================== -->
+    <section class="relative pt-8 pb-12 sm:pt-12 sm:pb-16 border-b border-[#E59A2B]/20 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-7 space-y-5">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#E59A2B]/15 border border-[#E59A2B]/40 text-[#F6C453] font-mono-reel text-xs">
+                        <span>🎞️</span>
+                        <span>35MM ARXIV • DOLBY ATMOS • O'ZBEKCHA DUBLYAJ & SUBTITR</span>
+                    </div>
+
+                    <h1 class="font-editorial font-bold text-4xl sm:text-6xl text-[#F3EAD8] leading-[1.05]">
+                        Haqiqiy kino san'ati va <br>
+                        <span class="italic text-[#F6C453]">unutilmas kadrlar</span> makoni
+                    </h1>
+
+                    <p class="text-sm sm:text-base text-[#D7C6AA] max-w-2xl leading-relaxed">
+                        <b>KINO-KULT</b> — mustaqil rejissyorlar asarlari, jahon klassikasi, ilmiy fantastika, keskin trillerlar va ekshn filmlar arxivi. Seanslarga joy band qiling, shaxsiy <b>Kinopasport</b> muhrlarini yig'ing va <b>Kinoshunos AI</b> bilan o'zingizga mos film toping.
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-3 pt-1">
+                        <a href="#archive-section" class="px-6 py-3.5 rounded-xl btn-amber text-sm flex items-center gap-2">
+                            <span>🎬 Film Arxivini Ochish</span>
+                        </a>
+                        <a href="#schedule-section" class="px-6 py-3.5 rounded-xl bg-[#241A14] hover:bg-[#31241C] border border-[#F6C453]/40 text-sm font-semibold text-[#F3EAD8] transition">
+                            🎟️ Bugungi Seanslar
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right Vintage Projector & Spotlight SVG -->
+                <div class="lg:col-span-5">
+                    <div class="wood-panel rounded-3xl p-6 relative overflow-hidden border border-[#F6C453]/30">
+                        <div class="flex items-center justify-between text-xs font-mono-reel text-[#D7C6AA] mb-3">
+                            <span>PROYEKTOR #01 • 24 FPS</span>
+                            <span class="text-[#F6C453]">● EFIRDA</span>
+                        </div>
+
+                        <svg class="w-full h-48 mx-auto" viewBox="0 0 340 190" fill="none">
+                            <!-- Warm Light Beam -->
+                            <polygon points="150,82 330,22 330,152" fill="url(#amberBeam)" opacity="0.35"/>
+                            <defs>
+                                <linearGradient id="amberBeam" x1="150" y1="87" x2="330" y2="87" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#F6C453" stop-opacity="0.7"/>
+                                    <stop offset="1" stop-color="#F6C453" stop-opacity="0"/>
+                                </linearGradient>
+                            </defs>
+                            <!-- Twin Reels -->
+                            <circle cx="88" cy="54" r="28" fill="#241A14" stroke="#F6C453" stroke-width="3"/>
+                            <circle cx="88" cy="54" r="6" fill="#F6C453"/>
+                            <circle cx="136" cy="58" r="22" fill="#241A14" stroke="#E59A2B" stroke-width="2.5"/>
+                            <circle cx="136" cy="58" r="5" fill="#E59A2B"/>
+                            <!-- Projector Body -->
+                            <rect x="74" y="82" width="76" height="54" rx="10" fill="#2E2119" stroke="#F6C453" stroke-width="2.5"/>
+                            <!-- Lens Barrel -->
+                            <rect x="150" y="94" width="24" height="28" rx="4" fill="#18110D" stroke="#F6C453" stroke-width="2.2"/>
+                            <!-- Stand -->
+                            <path d="M95 136 L78 168 M129 136 L146 168 M84 168 H140" stroke="#D7C6AA" stroke-width="3" stroke-linecap="round"/>
+                            <!-- Decorative Film Frames in Beam -->
+                            <rect x="215" y="54" width="44" height="32" rx="4" stroke="#F6C453" stroke-width="1.8" stroke-dasharray="4 3"/>
+                            <rect x="255" y="96" width="52" height="36" rx="4" stroke="#E59A2B" stroke-width="1.8"/>
+                        </svg>
+
+                        <div class="flex items-center justify-between pt-3 border-t border-[#E59A2B]/20 text-xs">
+                            <div>
+                                <span class="text-[#D7C6AA]">Hafta filmi:</span>
+                                <strong class="font-editorial text-base text-[#F6C453] ml-1">“Samarqand Quyoshi”</strong>
+                            </div>
+                            <button onclick="openFilmInspector(1)" class="px-3 py-1.5 rounded-lg bg-[#E59A2B]/20 hover:bg-[#E59A2B]/35 text-[#F6C453] font-semibold">
+                                Ko'rish →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================================================
+         1. FILM CATALOG & ARCHIVE GRID
+         ========================================================================== -->
+    <section id="archive-section" class="py-10 sm:py-14">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+                <div>
+                    <span class="font-mono-reel text-xs uppercase tracking-widest text-[#E59A2B]">Kino-Kult Fondi</span>
+                    <h2 class="font-editorial font-bold text-3xl sm:text-4xl text-[#F3EAD8] mt-0.5">
+                        Film Arxivi va Katalog <span id="film-count-label" class="text-base font-mono-reel text-[#D7C6AA]">(8 ta film)</span>
+                    </h2>
+                </div>
+
+                <!-- Search Input -->
+                <div class="w-full md:w-80 relative">
+                    <input id="film-search" type="text" oninput="filterFilms()"
+                        placeholder="Film nomi, rejissyor yoki aktyor..."
+                        class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-[#1D1510] border border-[#E59A2B]/30 focus:border-[#F6C453] text-xs sm:text-sm text-[#F3EAD8] placeholder-[#9C8B74] focus:outline-none">
+                    <span class="absolute left-3 top-2.5 text-sm text-[#E59A2B]">🔍</span>
+                </div>
+            </div>
+
+            <!-- Genre Pills & Sort / Year Filter -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-7">
+                <div class="flex items-center gap-2 overflow-x-auto pb-1" id="genre-pills">
+                    <button onclick="selectGenre('Barchasi')" data-genre="Barchasi"
+                        class="genre-pill active shrink-0 px-4 py-2 rounded-xl bg-[#1D1510] border border-[#E59A2B]/25 text-xs uppercase tracking-wider transition">
+                        🎞️ Barchasi
+                    </button>
+                    <button onclick="selectGenre('Ekshn/Sport')" data-genre="Ekshn/Sport"
+                        class="genre-pill shrink-0 px-4 py-2 rounded-xl bg-[#1D1510] border border-[#E59A2B]/25 text-xs uppercase tracking-wider transition">
+                        🥊 Ekshn/Sport
+                    </button>
+                    <button onclick="selectGenre('Ilmiy Fantastika')" data-genre="Ilmiy Fantastika"
+                        class="genre-pill shrink-0 px-4 py-2 rounded-xl bg-[#1D1510] border border-[#E59A2B]/25 text-xs uppercase tracking-wider transition">
+                        🚀 Ilmiy Fantastika
+                    </button>
+                    <button onclick="selectGenre('Klassika/Drama')" data-genre="Klassika/Drama"
+                        class="genre-pill shrink-0 px-4 py-2 rounded-xl bg-[#1D1510] border border-[#E59A2B]/25 text-xs uppercase tracking-wider transition">
+                        🎭 Klassika/Drama
+                    </button>
+                    <button onclick="selectGenre('Triller')" data-genre="Triller"
+                        class="genre-pill shrink-0 px-4 py-2 rounded-xl bg-[#1D1510] border border-[#E59A2B]/25 text-xs uppercase tracking-wider transition">
+                        🕵️ Triller
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <select id="year-filter" onchange="filterFilms()"
+                        class="px-3 py-2 rounded-xl bg-[#1D1510] border border-[#E59A2B]/25 text-xs text-[#F3EAD8] focus:outline-none">
+                        <option value="all">Barcha yillar</option>
+                        <option value="classic">2000-yildan avval (Klassika)</option>
+                        <option value="modern">2001–2026 (Zamonaviy)</option>
+                    </select>
+                    <select id="sort-films" onchange="filterFilms()"
+                        class="px-3 py-2 rounded-xl bg-[#1D1510] border border-[#E59A2B]/25 text-xs text-[#F3EAD8] focus:outline-none">
+                        <option value="rating">Reyting bo'yicha (IMDb)</option>
+                        <option value="year-desc">Yangi filmlar</option>
+                        <option value="year-asc">Qadimiy filmlar</option>
+                        <option value="runtime">Davomiyligi</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Films Grid -->
+            <div id="films-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================================================
+         4. SCREENING SCHEDULE & SEAT RESERVATION ("SEANSLAR VA CHIPTA BRON QILISH")
+         ========================================================================== -->
+    <section id="schedule-section" class="py-12 border-t border-[#E59A2B]/20 bg-[#17100C]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="mb-7">
+                <span class="font-mono-reel text-xs uppercase tracking-widest text-[#F6C453]">Bugungi Kinoteatr Jadvali</span>
+                <h2 class="font-editorial font-bold text-3xl sm:text-4xl text-[#F3EAD8] mt-0.5">
+                    Seanslar Jadvali va Joy Bron Qilish
+                </h2>
+                <p class="text-xs sm:text-sm text-[#D7C6AA] mt-1">
+                    <b>Zal 1 — Dolby Atmos</b> yoki <b>Zal 2 — Retro Kinoproektor</b> seansini tanlang, o'rindiq hamda popkorn/ichimlik setini belgilang.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Left: Hall 1 & Hall 2 Screening Cards -->
+                <div class="lg:col-span-5 space-y-4">
+                    <!-- Hall 1 -->
+                    <div class="wood-panel rounded-2xl p-5 border border-[#F6C453]/30">
+                        <div class="flex items-center justify-between mb-3">
+                            <div>
+                                <h3 class="font-cinema font-bold text-base text-[#F6C453]">Zal 1 — Dolby Atmos</h3>
+                                <p class="text-[11px] text-[#D7C6AA]">4K Lazer Proyeksiya • 64-kanalli hajmli ovoz</p>
+                            </div>
+                            <span class="px-2.5 py-1 rounded bg-[#E59A2B]/20 font-mono-reel text-xs text-[#F6C453]">45 000 so'm</span>
+                        </div>
+                        <div id="hall1-screenings" class="grid grid-cols-2 gap-2.5"></div>
+                    </div>
+
+                    <!-- Hall 2 -->
+                    <div class="wood-panel rounded-2xl p-5 border border-[#C85A32]/40">
+                        <div class="flex items-center justify-between mb-3">
+                            <div>
+                                <h3 class="font-cinema font-bold text-base text-[#F3EAD8]">Zal 2 — Retro Kinoproektor</h3>
+                                <p class="text-[11px] text-[#D7C6AA]">35mm Plyonka Arxivi • Issiq lampa muhiti</p>
+                            </div>
+                            <span class="px-2.5 py-1 rounded bg-[#C85A32]/25 font-mono-reel text-xs text-[#F6C453]">35 000 so'm</span>
+                        </div>
+                        <div id="hall2-screenings" class="grid grid-cols-2 gap-2.5"></div>
+                    </div>
+                </div>
+
+                <!-- Right: Interactive Seat Map + Popcorn Combo + Ticket Stub Generator -->
+                <div class="lg:col-span-7 wood-panel rounded-3xl p-5 sm:p-6 border border-[#F6C453]/35">
+                    <div id="active-screening-banner" class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-[#E59A2B]/20">
+                        <div>
+                            <div class="text-xs font-mono-reel text-[#E59A2B]" id="banner-hall-time">ZAL 1 • 18:00</div>
+                            <h3 class="font-editorial font-bold text-2xl text-[#F3EAD8]" id="banner-film-title">Yulduzlararo Odisseya</h3>
+                        </div>
+                        <div class="font-mono-reel text-xs text-[#F6C453]" id="banner-seat-price">Chipta: 45 000 so'm</div>
+                    </div>
+
+                    <!-- Cinema Screen Curve -->
+                    <div class="mb-5 text-center">
+                        <div class="h-2.5 w-4/5 mx-auto rounded-b-full bg-gradient-to-r from-transparent via-[#F6C453] to-transparent shadow-[0_4px_18px_rgba(246,196,83,0.5)]"></div>
+                        <span class="font-mono-reel text-[10px] uppercase tracking-[0.25em] text-[#9C8B74]">KINOTEATR EKRANI</span>
+                    </div>
+
+                    <!-- Seats Grid (6 rows x 8 seats) -->
+                    <div id="cinema-seats-grid" class="max-w-md mx-auto space-y-2 mb-5"></div>
+
+                    <!-- Popcorn & Drink Combo Selector -->
+                    <div class="bg-[#120D0A]/80 rounded-2xl p-4 border border-[#E59A2B]/20 mb-5">
+                        <div class="text-xs font-bold uppercase tracking-wider text-[#F6C453] mb-2.5">🍿 Popkorn va Ichimlik Setini Tanlang</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                            <button type="button" onclick="selectCombo('none', 0, 'Kombo setlarsiz', this)"
+                                class="combo-btn active p-2.5 rounded-xl bg-[#F6C453] text-[#120D0A] font-bold text-left">
+                                <div>Kombo setlarsiz</div>
+                                <div class="font-mono-reel text-[11px] opacity-80">0 so'm</div>
+                            </button>
+                            <button type="button" onclick="selectCombo('classic', 28000, 'Katta Sariyog‘li Popkorn + Kola', this)"
+                                class="combo-btn p-2.5 rounded-xl bg-[#1D1510] border border-[#E59A2B]/25 text-[#F3EAD8] text-left">
+                                <div>🍿 Katta Popkorn + Kola</div>
+                                <div class="font-mono-reel text-[11px] text-[#F6C453]">+28 000 so'm</div>
+                            </button>
+                            <button type="button" onclick="selectCombo('date', 52000, 'Juftlik Kombo (2 Popkorn + 2 Ichimlik)', this)"
+                                class="combo-btn p-2.5 rounded-xl bg-[#1D1510] border border-[#E59A2B]/25 text-[#F3EAD8] text-left">
+                                <div>🥂 Juftlik Kombo Set</div>
+                                <div class="font-mono-reel text-[11px] text-[#F6C453]">+52 000 so'm</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Viewer Name & Checkout -->
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t border-[#E59A2B]/20">
+                        <div class="flex-1">
+                            <input id="viewer-name-input" type="text" placeholder="Tomoshabin ismi (masalan: Azizbek Karimov)"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-[#120D0A] border border-[#E59A2B]/30 text-xs sm:text-sm text-[#F3EAD8] focus:outline-none">
+                            <div id="selected-cinema-seats-text" class="font-mono-reel text-[11px] text-[#F6C453] mt-1">
+                                Joylar: hali tanlanmagan • Jami: 0 so'm
+                            </div>
+                        </div>
+                        <button onclick="issueCinemaTicketStub()" class="px-5 py-3.5 rounded-xl btn-amber text-xs sm:text-sm shrink-0">
+                            🎟️ Chipta Koreshogi Yaratish
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================================================
+         3. PERSONAL FILM PASSPORT & WATCHLIST SUMMARY SECTION ("MENING KINOPASPORTIM")
+         ========================================================================== -->
+    <section id="passport-section" class="py-12 border-t border-[#E59A2B]/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="wood-panel rounded-3xl p-6 sm:p-8 border border-[#F6C453]/35">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                    <div>
+                        <span class="font-mono-reel text-xs uppercase tracking-widest text-[#E59A2B]">Kino-Kult A'zolik Hujjati</span>
+                        <h2 class="font-editorial font-bold text-3xl text-[#F3EAD8] mt-0.5">
+                            🛂 Mening Kinopasportim & Ko'rish Ro'yxati
+                        </h2>
+                    </div>
+                    <button onclick="openPassportModal()" class="px-5 py-2.5 rounded-xl btn-amber text-xs sm:text-sm">
+                        Pasportni To'liq Ochish →
+                    </button>
+                </div>
+
+                <!-- Club Stamps / Badges Row -->
+                <div id="passport-stamps-row" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+                    <!-- Rendered via JS -->
+                </div>
+
+                <!-- Watchlist Quick Strip -->
+                <div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-[#D7C6AA] mb-3">
+                        📌 Saqlangan Filmlar (Watchlist):
+                    </div>
+                    <div id="watchlist-strip" class="flex flex-wrap gap-2.5">
+                        <!-- Rendered via JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-[#E59A2B]/20 bg-[#0D0907] py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-4 text-xs text-[#9C8B74]">
+            <div class="flex items-center gap-2">
+                <span class="font-cinema font-bold text-base text-[#F6C453]">KINO-KULT</span>
+                <span>• Mustaqil Kinoteatr va Film Arxivi • Toshkent</span>
+            </div>
+            <div class="font-mono-reel">© 2026 KINO-KULT Cinema Club • Barcha huquqlar himoyalangan</div>
+        </div>
+    </footer>
+
+    <!-- ==========================================================================
+         MODAL 1: INTERACTIVE FILM INSPECTOR & STORYBOARD PREVIEW
+         ========================================================================== -->
+    <div id="inspector-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-5">
+        <div class="wood-panel rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto p-5 sm:p-7 relative border border-[#F6C453]/45 animate-fade-up">
+            <button onclick="closeFilmInspector()"
+                class="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#120D0A] border border-[#E59A2B]/40 text-[#F6C453] font-bold flex items-center justify-center">
+                ✕
+            </button>
+            <div id="inspector-content"></div>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         MODAL 2: FULL PERSONAL FILM PASSPORT & PRINTABLE TICKET STUB
+         ========================================================================== -->
+    <div id="passport-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-5">
+        <div class="wood-panel rounded-3xl max-w-3xl w-full max-h-[92vh] overflow-y-auto p-5 sm:p-7 relative border border-[#F6C453]/45 animate-fade-up">
+            <div class="flex items-center justify-between mb-5">
+                <div>
+                    <span class="font-mono-reel text-xs uppercase text-[#E59A2B]">Shaxsiy Kino Katalogi</span>
+                    <h3 class="font-editorial font-bold text-2xl sm:text-3xl text-[#F6C453]">🛂 Mening Kinopasportim</h3>
+                </div>
+                <button onclick="closePassportModal()" class="w-9 h-9 rounded-full bg-[#120D0A] border border-[#E59A2B]/40 text-[#F3EAD8]">✕</button>
+            </div>
+            <div id="passport-modal-body" class="space-y-6"></div>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         MODAL 3: PRINTABLE VINTAGE CINEMA TICKET STUB
+         ========================================================================== -->
+    <div id="ticket-stub-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-5">
+        <div class="wood-panel rounded-3xl max-w-xl w-full p-5 sm:p-6 relative border border-[#F6C453]/50 animate-fade-up">
+            <button onclick="closeTicketStubModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#120D0A] border border-white/15 text-white">✕</button>
+
+            <div id="ticket-stub-printable" class="rounded-2xl bg-[#FBF6EC] text-[#160F0B] p-6 border-2 border-dashed border-[#8C5A2B] space-y-4">
+                <div class="flex items-center justify-between border-b border-[#8C5A2B]/40 pb-3">
+                    <div>
+                        <div class="font-cinema font-bold text-xl tracking-wider text-[#160F0B]">KINO-KULT</div>
+                        <div class="text-[10px] uppercase tracking-widest text-[#6E4722]">Mustaqil Kinoteatr Chipta Koreshogi</div>
+                    </div>
+                    <div class="font-mono-reel text-xs text-right">
+                        <div class="font-bold" id="stub-code">#KK-8042</div>
+                        <div class="text-[#6E4722]">24 FPS • ARXIV</div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="text-[10px] uppercase text-[#6E4722]">Film nomi</div>
+                    <div class="font-editorial font-bold text-2xl text-[#160F0B]" id="stub-film">—</div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 text-xs bg-[#F2E7D2] p-3 rounded-xl">
+                    <div><span class="text-[10px] text-[#6E4722] block">ZAL & VAQT</span><strong id="stub-hall-time" class="font-mono-reel">—</strong></div>
+                    <div><span class="text-[10px] text-[#6E4722] block">JOYLAR</span><strong id="stub-seats" class="font-mono-reel text-[#9E3B18]">—</strong></div>
+                    <div><span class="text-[10px] text-[#6E4722] block">TOMOSHABIN</span><strong id="stub-viewer">—</strong></div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs pt-1">
+                    <span>Kombo: <strong id="stub-combo">—</strong></span>
+                    <span>Jami: <strong id="stub-total" class="font-mono-reel text-base">0 so'm</strong></span>
+                </div>
+            </div>
+
+            <div class="flex gap-3 mt-4">
+                <button onclick="window.print()" class="flex-1 py-3 rounded-xl btn-amber text-xs">🖨️ Koreshokni Chop Etish</button>
+                <button onclick="closeTicketStubModal()" class="flex-1 py-3 rounded-xl bg-[#120D0A] border border-white/15 text-xs text-[#F3EAD8]">Yopish</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         5. FILM CURATOR AI ASSISTANT ("KINOSHUNOS AI")
+         ========================================================================== -->
+    <div class="fixed bottom-5 right-5 z-40">
+        <div id="curator-chat-box" class="hidden mb-3 w-80 sm:w-96 rounded-3xl wood-panel border border-[#F6C453]/50 shadow-2xl overflow-hidden animate-fade-up">
+            <div class="p-3.5 bg-gradient-to-r from-[#F6C453] to-[#E59A2B] text-[#120D0A] flex items-center justify-between">
+                <div class="flex items-center gap-2 font-bold text-xs sm:text-sm">
+                    <span>🎬</span>
+                    <span>Kinoshunos AI — Film Kuratori</span>
+                </div>
+                <button onclick="toggleCuratorChat()" class="w-6 h-6 rounded-full bg-black/15 font-bold text-xs">✕</button>
+            </div>
+
+            <div id="curator-messages" class="p-3.5 h-64 overflow-y-auto space-y-2.5 text-xs bg-[#120D0A]/95">
+                <div class="p-3 rounded-2xl rounded-tl-none bg-[#241A14] border border-[#E59A2B]/25 text-[#F3EAD8]">
+                    Xush kelibsiz! Men <b>Kinoshunos AI</b>man. Kayfiyatingiz, yoqtirgan janr yoki yilga qarab ajoyib film tavsiya qilaman va uni katalogda ajratib ko'rsataman.
+                </div>
+            </div>
+
+            <div class="px-3 py-2 bg-[#1A120D] border-t border-[#E59A2B]/20 flex gap-1.5 overflow-x-auto">
+                <button onclick="askCurator('Kosmik ilmiy fantastika tavsiya qil')" class="shrink-0 px-2.5 py-1 rounded-lg bg-[#241A14] border border-[#F6C453]/30 text-[11px] text-[#F6C453]">🚀 Fantastika</button>
+                <button onclick="askCurator('Keskin ekshn yoki sport filmi')" class="shrink-0 px-2.5 py-1 rounded-lg bg-[#241A14] border border-[#F6C453]/30 text-[11px] text-[#F6C453]">🥊 Ekshn/Sport</button>
+                <button onclick="askCurator('Chuqur drama yoki klassika')" class="shrink-0 px-2.5 py-1 rounded-lg bg-[#241A14] border border-[#F6C453]/30 text-[11px] text-[#F6C453]">🎭 Drama</button>
+            </div>
+
+            <form onsubmit="handleCuratorSubmit(event)" class="p-2.5 bg-[#1D1510] border-t border-[#E59A2B]/20 flex gap-2">
+                <input id="curator-input" type="text" placeholder="Kayfiyatingiz yoki janrni yozing..."
+                    class="flex-1 px-3 py-2 rounded-xl bg-[#120D0A] border border-[#E59A2B]/30 text-xs text-[#F3EAD8] focus:outline-none">
+                <button type="submit" class="px-3.5 py-2 rounded-xl btn-amber text-xs">→</button>
+            </form>
+        </div>
+
+        <button onclick="toggleCuratorChat()"
+            class="ml-auto px-4 py-3 rounded-2xl btn-amber text-xs sm:text-sm flex items-center gap-2 shadow-2xl">
+            <span>🎬</span>
+            <span>Kinoshunos AI</span>
+        </button>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-box" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        /* ==========================================================================
+           1. CURATED INDEPENDENT CINEMA & ARCHIVE FILMS DATASET
+           ========================================================================== */
+        const FILMS = [
+            {
+                id: 1,
+                title: "Samarqand Quyoshi",
+                year: 2024,
+                genre: "Klassika/Drama",
+                rating: 8.9,
+                runtime: "128 daq",
+                lang: "O'zbekcha dublyaj",
+                director: "Nodir Qodirov",
+                cast: "Ulug'bek Qodirov, Madina Mukhtorova, Bobur Yo'ldoshev",
+                sound: "Dolby Atmos • 2.39:1 Scope",
+                posterType: "sun",
+                accent: "#F6C453",
+                synopsis: "Qadimiy Samarqandning tarixiy ustaxonalarida asrlar davomida saqlanib kelgan miniatyura san'ati va usta shogirdining taqdir sinovlari haqidagi chuqur falsafiy drama.",
+                trivia: "Film kadrlari tonggi quyosh nuri Registon va Shohi Zinda gumbazlariga tushgan ilk 40 daqiqa ichida tabiiy yorug'likda suratga olingan.",
+                frames: [
+                    "1-KADR: Tonggi tuman qoplanagan qadimiy ravoqlar va ilk oltin nur.",
+                    "2-KADR: Ustaxonada tabiiy bo'yoqlar qorayotgan keksa naqqosh qo'llari.",
+                    "3-KADR: Kechki Samarqand osmoni ostida yakuniy asar taqdimoti."
+                ]
+            },
+            {
+                id: 2,
+                title: "Yulduzlararo Horizon",
+                year: 2023,
+                genre: "Ilmiy Fantastika",
+                rating: 9.1,
+                runtime: "154 daq",
+                lang: "Original + Subtitr",
+                director: "Lukas Vance",
+                cast: "Elena Rostova, Marcus Sterling, Kenji Sato",
+                sound: "Dolby Atmos • IMAX 1.90:1",
+                posterType: "orbit",
+                accent: "#38BDF8",
+                synopsis: "Yerdagi iqlim o'zgarishi sababli yangi ekzosayyora izlayotgan “Aurelia-9” kosmik kemasi ekipajining qora tuynuk yaqinidagi vaqt paradoksiga duch kelishi.",
+                trivia: "Kosmik stansiya interyeri to'liq haqiqiy aylanuvchi konstruksiya asosida qurilgan bo'lib, aktyorlar vaznsizlik hissini tabiiy boshdan kechirgan.",
+                frames: [
+                    "1-KADR: “Aurelia-9” kemasi orbitadan ulkan gaz gigantini aylanib o'tmoqda.",
+                    "2-KADR: Boshqaruv kokpitida gravitatsiya to'lqini haqidagi ogohlantirish.",
+                    "3-KADR: Yangi moviy sayyora ufqidagi ikki quyosh chiqishi."
+                ]
+            },
+            {
+                id: 3,
+                title: "Temir Ring: So'nggi Raund",
+                year: 2025,
+                genre: "Ekshn/Sport",
+                rating: 8.6,
+                runtime: "116 daq",
+                lang: "O'zbekcha dublyaj",
+                director: "Timur Alimov",
+                cast: "Jasurbek Latipov, Daniil Orlov, Sofia Chen",
+                sound: "Dolby Digital 7.1 • 1.85:1",
+                posterType: "ring",
+                accent: "#F97316",
+                synopsis: "Jarohatdan keyin katta boksga qaytgan tajribali bokschining chempionlik kamari uchun kechgan keskin duel va murabbiy bilan ishonch tiklanishi tarixi.",
+                trivia: "Barcha ring sahnalari professional bokschilar ishtirokida haqiqiy tezlikda va ikki kamera yordamida uzluksiz olingan.",
+                frames: [
+                    "1-KADR: Mashg'ulot zalida tonggi 5:30 — arqonda sakrash va nafas.",
+                    "2-KADR: Chiroqlar ostida ringga chiqish — 12-raund oldidan sukunat.",
+                    "3-KADR: Hal qiluvchi zarba va g'alaba bongi."
+                ]
+            },
+            {
+                id: 4,
+                title: "Yomg'irli Tungi Poyezd",
+                year: 1998,
+                genre: "Triller",
+                rating: 8.8,
+                runtime: "112 daq",
+                lang: "Original + Subtitr",
+                director: "Haruki Morita",
+                cast: "Ken Watanabe, Aoi Takahashi, Ren Sato",
+                sound: "35mm Mono/Stereo • 1.66:1",
+                posterType: "train",
+                accent: "#E59A2B",
+                synopsis: "Tungi ekspress poyezdda tasodifan bir-birining chamadonini almashtirib qo'ygan ikki yo'lovchi va shahar bo'ylab kechgan sirli ta'qib.",
+                trivia: "1998-yilda suratga olingan ushbu klassik triller maxsus 35mm plyonkadan 4K formatga restavratsiya qilingan.",
+                frames: [
+                    "1-KADR: Ho'l perronda bug' chiqarib turgan tungi lokomotiv.",
+                    "2-KADR: Vagon oynasidan o'tayotgan neon chiroqlar aks-sadosi.",
+                    "3-KADR: Sirli kalit va ikkinchi bekatdagi kutilmagan uchrashuv."
+                ]
+            },
+            {
+                id: 5,
+                title: "Qum Shahridagi Iz",
+                year: 1979,
+                genre: "Klassika/Drama",
+                rating: 9.0,
+                runtime: "136 daq",
+                lang: "O'zbekcha dublyaj",
+                director: "Akmal Saidov",
+                cast: "Hamza Umarov, Dilorom Qambarova, Rustam Sa'dullayev",
+                sound: "35mm Arxiv Restavratsiya • 1.37:1",
+                posterType: "dune",
+                accent: "#F6C453",
+                synopsis: "Katta cho'l qo'ynida qadimiy karvon yo'lini topishga bel bog'lagan geolog va mahalliy yo'lboshchining do'stligi, sabri va insoniy qadr-qimmati haqidagi durdona.",
+                trivia: "Kino-Kult arxivi bu filmni asl 1979-yilgi negativdan kadr-bakadr tozalanib, ovoz yo'laklari qayta muvozanatlashtirilgan holda namoyish etadi.",
+                frames: [
+                    "1-KADR: Cheksiz qum barxanlari uzra cho'zilgan karvon soyasi.",
+                    "2-KADR: Quduq bo'yidagi suhbat va eski xaritadagi belgi.",
+                    "3-KADR: Yulduzli osmon ostida gulxan va umid."
+                ]
+            },
+            {
+                id: 6,
+                title: "Kiber-Vodiydagi Soyalar",
+                year: 2026,
+                genre: "Ilmiy Fantastika",
+                rating: 8.5,
+                runtime: "121 daq",
+                lang: "Original + Subtitr",
+                director: "Soraia Mendes",
+                cast: "Zayn Malik, Clara Lindqvist, Tariq Al-Mansoor",
+                sound: "Dolby Atmos • 2.39:1",
+                posterType: "grid",
+                accent: "#F6C453",
+                synopsis: "Sun'iy intellekt boshqaradigan mega-shahar arxivchisining yashirin ma'lumotlar bazasida haqiqiy xotiralarni tiklashga urinishi.",
+                trivia: "Shahar manzaralari miniatyura maketlari hamda yorug'lik proyeksiyalari uyg'unligida yaratilgan.",
+                frames: [
+                    "1-KADR: Tungi shahar minorasidagi yorug'lik ustunlari.",
+                    "2-KADR: Arxiv xonasida qadimiy magnit lentalar va skaner.",
+                    "3-KADR: Haqiqat ochilgan so'nggi terminal ekrani."
+                ]
+            },
+            {
+                id: 7,
+                title: "Tosh Qal'a Sirri",
+                year: 2022,
+                genre: "Triller",
+                rating: 8.3,
+                runtime: "109 daq",
+                lang: "O'zbekcha dublyaj",
+                director: "David Thorne",
+                cast: "Hannah Abbott, Liam O'Connor, Victor Krum",
+                sound: "Dolby Digital 5.1 • 2.00:1",
+                posterType: "tower",
+                accent: "#C85A32",
+                synopsis: "Tog' tepasidagi qadimiy rasadxonada bo'ron payti qolib ketgan uch tadqiqotchining g'ayrioddiy hodisalar zanjirini fosh etishi.",
+                trivia: "Syujetdagi barcha kalit belgilar filmning dastlabki 15 daqiqasidayoq fonda yashirin ko'rinishda berilgan.",
+                frames: [
+                    "1-KADR: Chaqmoq chaqnagan tog' cho'qqisidagi rasadxona gumbazi.",
+                    "2-KADR: Teleskop linzasida ko'ringan noaniq signal.",
+                    "3-KADR: Tongda ochilgan yerosti yo'lagi eshigi."
+                ]
+            },
+            {
+                id: 8,
+                title: "Asfalt Chempionlari",
+                year: 2024,
+                genre: "Ekshn/Sport",
+                rating: 8.4,
+                runtime: "118 daq",
+                lang: "O'zbekcha dublyaj",
+                director: "Marco Bellini",
+                cast: "Lorenzo Conti, Maya Lin, Farid Rahimov",
+                sound: "Dolby Atmos • 2.39:1",
+                posterType: "track",
+                accent: "#F6C453",
+                synopsis: "Tog' aylanma yo'llarida o'tadigan chidamlilik poygasida mexanik muhandis va tajribali poygachining so'nggi aylanmadagi strategik kurashi.",
+                trivia: "Poyga ovozlari maxsus mikrofonlar yordamida dvigatel va shinalarning haqiqiy akustikasidan yozib olingan.",
+                frames: [
+                    "1-KADR: Pit-stopda soniyalar ichida almashtirilayotgan shinalar.",
+                    "2-KADR: Keskin burilishda uchqun sachratayotgan bolid.",
+                    "3-KADR: Finish chizig'idagi fotofinish lahzasi."
+                ]
+            }
+        ];
+
+        const SCREENINGS = [
+            // Zal 1 — Dolby Atmos
+            { id: 'SC-1', hall: 'Zal 1 — Dolby Atmos', filmId: 1, time: '16:30', price: 45000, taken: ['A3', 'A4', 'C5', 'D2', 'E6'] },
+            { id: 'SC-2', hall: 'Zal 1 — Dolby Atmos', filmId: 2, time: '19:15', price: 45000, taken: ['B2', 'B3', 'C4', 'C5', 'F1', 'F2'] },
+            { id: 'SC-3', hall: 'Zal 1 — Dolby Atmos', filmId: 6, time: '22:00', price: 45000, taken: ['A1', 'D4', 'D5', 'E3'] },
+
+            // Zal 2 — Retro Kinoproektor
+            { id: 'SC-4', hall: 'Zal 2 — Retro Kinoproektor', filmId: 5, time: '15:00', price: 35000, taken: ['B4', 'C2', 'D6'] },
+            { id: 'SC-5', hall: 'Zal 2 — Retro Kinoproektor', filmId: 4, time: '18:00', price: 35000, taken: ['A5', 'C3', 'C4', 'E2'] },
+            { id: 'SC-6', hall: 'Zal 2 — Retro Kinoproektor', filmId: 3, time: '20:45', price: 35000, taken: ['B1', 'D3', 'E5', 'F4'] }
+        ];
+
+        /* ==========================================================================
+           2. CUSTOM SVG POSTER ARTWORK GENERATOR (ZERO EXTERNAL IMAGE URLS)
+           ========================================================================== */
+        function getFilmPosterSVG(type, accent) {
+            switch (type) {
+                case 'sun':
+                    return `
+                        <svg class="w-full h-44" viewBox="0 0 260 160" fill="none">
+                            <rect width="260" height="160" fill="#18100B"/>
+                            <circle cx="130" cy="72" r="36" fill="${accent}" opacity="0.9"/>
+                            <circle cx="130" cy="72" r="46" stroke="${accent}" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.6"/>
+                            <path d="M20 128 Q90 95 130 115 T240 105 V160 H20 Z" fill="#2A1C14"/>
+                            <path d="M55 160 V102 Q80 82 105 102 V160" stroke="${accent}" stroke-width="2" fill="#18100B"/>
+                            <path d="M155 160 V108 Q180 90 205 108 V160" stroke="${accent}" stroke-width="2" fill="#18100B"/>
+                        </svg>`;
+                case 'orbit':
+                    return `
+                        <svg class="w-full h-44" viewBox="0 0 260 160" fill="none">
+                            <rect width="260" height="160" fill="#0D1320"/>
+                            <circle cx="130" cy="80" r="28" fill="#1E293B" stroke="${accent}" stroke-width="2.5"/>
+                            <ellipse cx="130" cy="80" rx="78" ry="22" transform="rotate(-18 130 80)" stroke="#F6C453" stroke-width="2"/>
+                            <circle cx="195" cy="58" r="6" fill="#F6C453"/>
+                            <circle cx="52" cy="40" r="1.5" fill="#F3EAD8"/>
+                            <circle cx="215" cy="122" r="2" fill="#F3EAD8"/>
+                            <circle cx="70" cy="125" r="1.5" fill="${accent}"/>
+                        </svg>`;
+                case 'ring':
+                    return `
+                        <svg class="w-full h-44" viewBox="0 0 260 160" fill="none">
+                            <rect width="260" height="160" fill="#1A110C"/>
+                            <circle cx="130" cy="64" r="34" stroke="${accent}" stroke-width="2" opacity="0.35"/>
+                            <polygon points="40,124 220,124 242,152 18,152" fill="#2A1B13" stroke="${accent}" stroke-width="2"/>
+                            <line x1="40" y1="98" x2="220" y2="98" stroke="#F6C453" stroke-width="2"/>
+                            <line x1="40" y1="110" x2="220" y2="110" stroke="${accent}" stroke-width="2"/>
+                            <circle cx="130" cy="64" r="14" fill="${accent}" opacity="0.2"/>
+                        </svg>`;
+                case 'train':
+                    return `
+                        <svg class="w-full h-44" viewBox="0 0 260 160" fill="none">
+                            <rect width="260" height="160" fill="#14110F"/>
+                            <path d="M130 20 V140" stroke="#F6C453" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.4"/>
+                            <rect x="76" y="34" width="108" height="84" rx="14" fill="#241A14" stroke="${accent}" stroke-width="2.5"/>
+                            <rect x="92" y="50" width="30" height="22" rx="4" fill="#F6C453" opacity="0.85"/>
+                            <rect x="138" y="50" width="30" height="22" rx="4" fill="#F6C453" opacity="0.85"/>
+                            <circle cx="130" cy="96" r="10" stroke="${accent}" stroke-width="2"/>
+                            <path d="M64 134 H196" stroke="#D7C6AA" stroke-width="3" stroke-linecap="round"/>
+                        </svg>`;
+                case 'dune':
+                    return `
+                        <svg class="w-full h-44" viewBox="0 0 260 160" fill="none">
+                            <rect width="260" height="160" fill="#1C130C"/>
+                            <circle cx="195" cy="46" r="22" fill="#F6C453"/>
+                            <path d="M0 105 Q75 68 155 102 T260 88 V160 H0 Z" fill="#5C3A1E"/>
+                            <path d="M0 128 Q110 96 260 125 V160 H0 Z" fill="#3A2311"/>
+                        </svg>`;
+                case 'grid':
+                    return `
+                        <svg class="w-full h-44" viewBox="0 0 260 160" fill="none">
+                            <rect width="260" height="160" fill="#120E0B"/>
+                            <path d="M0 110 H260 M0 130 H260 M0 150 H260" stroke="${accent}" stroke-width="1" opacity="0.35"/>
+                            <path d="M50 95 L20 160 M130 95 L130 160 M210 95 L240 160" stroke="${accent}" stroke-width="1" opacity="0.35"/>
+                            <rect x="85" y="28" width="90" height="54" rx="6" fill="#241A14" stroke="#F6C453" stroke-width="2"/>
+                            <circle cx="130" cy="55" r="14" stroke="${accent}" stroke-width="2"/>
+                        </svg>`;
+                case 'tower':
+                    return `
+                        <svg class="w-full h-44" viewBox="0 0 260 160" fill="none">
+                            <rect width="260" height="160" fill="#16100E"/>
+                            <path d="M98 155 L110 68 H150 L162 155 Z" fill="#261B15" stroke="${accent}" stroke-width="2"/>
+                            <path d="M104 68 C104 42, 156 42, 156 68 Z" fill="#F6C453" opacity="0.85"/>
+                            <path d="M175 26 L158 50 L172 52 L152 78" stroke="#F6C453" stroke-width="2" stroke-linecap="round"/>
+                        </svg>`;
+                default: // track
+                    return `
+                        <svg class="w-full h-44" viewBox="0 0 260 160" fill="none">
+                            <rect width="260" height="160" fill="#15100D"/>
+                            <path d="M30 140 C60 80, 120 120, 160 65 C185 30, 225 45, 240 25" stroke="#F6C453" stroke-width="8" stroke-linecap="round" opacity="0.35"/>
+                            <path d="M30 140 C60 80, 120 120, 160 65 C185 30, 225 45, 240 25" stroke="${accent}" stroke-width="2.5" stroke-dasharray="6 6"/>
+                            <circle cx="160" cy="65" r="8" fill="#F6C453"/>
+                        </svg>`;
+            }
+        }
+
+        /* ==========================================================================
+           3. STATE & KINOPASSPORT PERSISTENCE
+           ========================================================================== */
+        let currentGenre = 'Barchasi';
+        let highlightedFilmId = null;
+
+        // Passport State: { watchlist: [id], watched: [id], ratings: { [id]: 1..5 }, tickets: [] }
+        let passport = JSON.parse(localStorage.getItem('kino_kult_passport') || 'null') || {
+            watchlist: [1, 2],
+            watched: [5],
+            ratings: { 5: 5 },
+            tickets: []
+        };
+
+        // Screening State
+        let activeScreeningId = SCREENINGS[0].id;
+        let chosenCinemaSeats = [];
+        let selectedCombo = { id: 'none', price: 0, label: 'Kombo setlarsiz' };
+
+        function savePassport() {
+            localStorage.setItem('kino_kult_passport', JSON.stringify(passport));
+            updatePassportUI();
+        }
+
+        function updatePassportUI() {
+            const totalLogged = new Set([...passport.watchlist, ...passport.watched]).size;
+            document.getElementById('passport-count-badge').textContent = totalLogged;
+
+            // Stamps / Badges
+            const stamps = [
+                {
+                    title: "Boshlang'ich Kino-Muxlis",
+                    desc: "Kamida 1 ta filmni ro'yxatga olish",
+                    unlocked: totalLogged >= 1,
+                    icon: "🎞️"
+                },
+                {
+                    title: "Arxiv Tadqiqotchisi",
+                    desc: "3 ta yoki undan ko'p filmni o'rganish",
+                    unlocked: totalLogged >= 3,
+                    icon: "🧭"
+                },
+                {
+                    title: "Premyera Tomoshabini",
+                    desc: "Kinoteatr seansiga chipta bron qilish",
+                    unlocked: passport.tickets.length >= 1,
+                    icon: "🎟️"
+                },
+                {
+                    title: "Kino-Kult Tanqidchisi",
+                    desc: "Filmlarga shaxsiy yulduz baho berish",
+                    unlocked: Object.keys(passport.ratings).length >= 2,
+                    icon: "⭐"
+                }
+            ];
+
+            document.getElementById('passport-stamps-row').innerHTML = stamps.map(st => `
+                <div class="p-3.5 rounded-2xl border ${st.unlocked ? 'bg-[#2A1D15] border-[#F6C453]/60' : 'bg-[#120D0A]/60 border-white/10 opacity-60'} flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full ${st.unlocked ? 'bg-[#F6C453]/20 text-[#F6C453]' : 'bg-white/5 text-slate-500'} flex items-center justify-center text-xl shrink-0">
+                        ${st.icon}
+                    </div>
+                    <div>
+                        <div class="font-bold text-xs ${st.unlocked ? 'text-[#F6C453]' : 'text-slate-400'}">
+                            ${st.title} ${st.unlocked ? '✓' : '🔒'}
+                        </div>
+                        <div class="text-[11px] text-[#D7C6AA]/80">${st.desc}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Watchlist Strip
+            const strip = document.getElementById('watchlist-strip');
+            if (passport.watchlist.length === 0) {
+                strip.innerHTML = `<span class="text-xs text-[#9C8B74]">Hozircha saqlangan filmlar yo'q. Film kartochkasidan “+ Ro'yxatga” bosing.</span>`;
+            } else {
+                strip.innerHTML = passport.watchlist.map(id => {
+                    const f = FILMS.find(x => x.id === id);
+                    if (!f) return '';
+                    return `
+                        <button onclick="openFilmInspector(${f.id})"
+                            class="px-3.5 py-2 rounded-xl bg-[#120D0A] hover:border-[#F6C453] border border-[#E59A2B]/30 text-xs flex items-center gap-2 transition">
+                            <span class="text-[#F6C453]">🎬</span>
+                            <span class="font-semibold text-[#F3EAD8]">${f.title}</span>
+                            <span class="font-mono-reel text-[10px] text-[#9C8B74]">(${f.year})</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+        }
+
+        /* ==========================================================================
+           4. FILM CATALOG RENDERING, FILTERING & SORTING
+           ========================================================================== */
+        function selectGenre(genre) {
+            currentGenre = genre;
+            document.querySelectorAll('.genre-pill').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-genre') === genre);
+            });
+            filterFilms();
+        }
+
+        function filterFilms() {
+            const query = document.getElementById('film-search').value.toLowerCase().trim();
+            const yearFilter = document.getElementById('year-filter').value;
+            const sort = document.getElementById('sort-films').value;
+
+            let list = FILMS.filter(f => {
+                if (currentGenre !== 'Barchasi' && f.genre !== currentGenre) return false;
+                if (yearFilter === 'classic' && f.year > 2000) return false;
+                if (yearFilter === 'modern' && f.year <= 2000) return false;
+                if (query) {
+                    const hay = `${f.title} ${f.director} ${f.cast} ${f.genre}`.toLowerCase();
+                    if (!hay.includes(query)) return false;
+                }
+                return true;
+            });
+
+            if (sort === 'rating') list.sort((a, b) => b.rating - a.rating);
+            else if (sort === 'year-desc') list.sort((a, b) => b.year - a.year);
+            else if (sort === 'year-asc') list.sort((a, b) => a.year - b.year);
+            else if (sort === 'runtime') list.sort((a, b) => parseInt(b.runtime) - parseInt(a.runtime));
+
+            renderFilmsGrid(list);
+        }
+
+        function renderFilmsGrid(list) {
+            const grid = document.getElementById('films-grid');
+            document.getElementById('film-count-label').textContent = `(${list.length} ta film)`;
+
+            if (list.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full wood-panel rounded-3xl p-10 text-center space-y-2">
+                        <div class="text-3xl">🎞️</div>
+                        <div class="font-editorial font-bold text-2xl text-[#F3EAD8]">Mos film topilmadi</div>
+                        <p class="text-xs text-[#D7C6AA]">Boshqa janr yoki kalit so'z bilan qidirib ko'ring.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = list.map(f => {
+                const isSaved = passport.watchlist.includes(f.id);
+                const isWatched = passport.watched.includes(f.id);
+                const isHigh = highlightedFilmId === f.id;
+
+                return `
+                    <article id="film-card-${f.id}" class="film-card ${isHigh ? 'highlighted-film' : ''} rounded-2xl overflow-hidden flex flex-col justify-between animate-fade-up">
+                        <div>
+                            <!-- Custom SVG Poster -->
+                            <div onclick="openFilmInspector(${f.id})" class="relative cursor-pointer group">
+                                ${getFilmPosterSVG(f.posterType, f.accent)}
+                                <div class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded bg-[#120D0A]/90 border border-[#F6C453]/40 font-mono-reel text-xs font-bold text-[#F6C453]">
+                                    ★ ${f.rating.toFixed(1)}
+                                </div>
+                                <div class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded bg-[#120D0A]/90 font-mono-reel text-[11px] text-[#F3EAD8]">
+                                    ${f.year}
+                                </div>
+                                ${isWatched ? `<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-emerald-600/90 text-white text-[10px] font-bold">✓ Ko'rilgan</span>` : ''}
+                            </div>
+
+                            <!-- Card Body -->
+                            <div class="p-4">
+                                <div class="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wider text-[#E59A2B] mb-1">
+                                    <span>${f.genre}</span>
+                                    <span class="font-mono-reel text-[#D7C6AA]">${f.runtime}</span>
+                                </div>
+
+                                <h3 onclick="openFilmInspector(${f.id})" class="font-editorial font-bold text-xl text-[#F3EAD8] hover:text-[#F6C453] cursor-pointer leading-tight">
+                                    ${f.title}
+                                </h3>
+                                <p class="text-xs text-[#9C8B74] mt-0.5">Rej: ${f.director}</p>
+
+                                <div class="mt-2.5 inline-block px-2.5 py-0.5 rounded-md bg-[#120D0A] border border-[#E59A2B]/25 text-[10px] text-[#F6C453]">
+                                    🔊 ${f.lang}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card Actions -->
+                        <div class="px-4 pb-4 pt-2 border-t border-[#E59A2B]/15 flex items-center gap-2">
+                            <button onclick="openFilmInspector(${f.id})"
+                                class="flex-1 py-2 rounded-xl bg-[#120D0A] hover:bg-[#2F221A] border border-[#E59A2B]/30 text-xs font-semibold text-[#F3EAD8] transition">
+                                Inspektor
+                            </button>
+                            <button onclick="toggleWatchlist(${f.id})"
+                                class="px-3 py-2 rounded-xl text-xs transition ${isSaved ? 'bg-[#F6C453] text-[#120D0A] font-bold' : 'bg-[#241A14] hover:border-[#F6C453] border border-[#E59A2B]/25 text-[#F6C453]'}">
+                                ${isSaved ? '✓ Ro‘yxatda' : '+ Ro‘yxatga'}
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function toggleWatchlist(filmId) {
+            const idx = passport.watchlist.indexOf(filmId);
+            if (idx > -1) {
+                passport.watchlist.splice(idx, 1);
+                showToast("Film ko'rish ro'yxatidan olib tashlandi");
+            } else {
+                passport.watchlist.push(filmId);
+                showToast("Film Kinopasport ro'yxatiga qo'shildi!");
+            }
+            savePassport();
+            filterFilms();
+        }
+
+        function toggleWatched(filmId) {
+            const idx = passport.watched.indexOf(filmId);
+            if (idx > -1) {
+                passport.watched.splice(idx, 1);
+                showToast("“Ko'rilgan” belgisi olib tashlandi");
+            } else {
+                passport.watched.push(filmId);
+                showToast("Film “Ko'rilgan” sifatida Kinopasportga yozildi!");
+            }
+            savePassport();
+            filterFilms();
+            openFilmInspector(filmId);
+        }
+
+        function setPersonalRating(filmId, stars) {
+            passport.ratings[filmId] = stars;
+            savePassport();
+            showToast(`Filmga ${stars} yulduz baho berildi!`);
+            openFilmInspector(filmId);
+        }
+
+        /* ==========================================================================
+           5. INTERACTIVE FILM INSPECTOR & STORYBOARD PREVIEW
+           ========================================================================== */
+        let activeFrameIdx = 0;
+
+        function openFilmInspector(filmId) {
+            const f = FILMS.find(x => x.id === filmId);
+            if (!f) return;
+            activeFrameIdx = 0;
+
+            const isSaved = passport.watchlist.includes(f.id);
+            const isWatched = passport.watched.includes(f.id);
+            const userRating = passport.ratings[f.id] || 0;
+
+            document.getElementById('inspector-content').innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <!-- Left Poster & Specs -->
+                    <div class="lg:col-span-4 space-y-3">
+                        <div class="rounded-2xl overflow-hidden border border-[#F6C453]/35">
+                            ${getFilmPosterSVG(f.posterType, f.accent)}
+                        </div>
+
+                        <div class="bg-[#120D0A] rounded-2xl p-4 border border-[#E59A2B]/20 space-y-2 text-xs">
+                            <div class="flex justify-between"><span class="text-[#9C8B74]">Yil:</span> <strong class="font-mono-reel text-[#F6C453]">${f.year}</strong></div>
+                            <div class="flex justify-between"><span class="text-[#9C8B74]">Davomiyligi:</span> <strong class="font-mono-reel text-[#F3EAD8]">${f.runtime}</strong></div>
+                            <div class="flex justify-between"><span class="text-[#9C8B74]">Ovoz / Format:</span> <strong class="text-[#F3EAD8]">${f.sound}</strong></div>
+                            <div class="flex justify-between"><span class="text-[#9C8B74]">Til:</span> <strong class="text-[#F6C453]">${f.lang}</strong></div>
+                        </div>
+
+                        <!-- Personal Star Rating -->
+                        <div class="bg-[#120D0A] rounded-2xl p-3.5 border border-[#E59A2B]/20 text-center">
+                            <div class="text-[11px] text-[#D7C6AA] mb-1.5">Sizning shaxsiy bahoyingiz:</div>
+                            <div class="flex justify-center gap-1.5 text-xl">
+                                ${[1, 2, 3, 4, 5].map(s => `
+                                    <button onclick="setPersonalRating(${f.id}, ${s})"
+                                        class="${s <= userRating ? 'text-[#F6C453]' : 'text-[#4A3B30] hover:text-[#F6C453]'} transition">
+                                        ★
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Synopsis, Trivia & Interactive Storyboard -->
+                    <div class="lg:col-span-8 space-y-4">
+                        <div>
+                            <span class="font-mono-reel text-xs uppercase text-[#E59A2B]">${f.genre} • IMDb ${f.rating}</span>
+                            <h2 class="font-editorial font-bold text-3xl sm:text-4xl text-[#F3EAD8] mt-0.5">${f.title}</h2>
+                            <div class="text-xs text-[#D7C6AA] mt-1">
+                                <b>Rejissyor:</b> ${f.director} • <b>Rollarda:</b> ${f.cast}
+                            </div>
+                        </div>
+
+                        <p class="text-xs sm:text-sm text-[#F3EAD8]/90 leading-relaxed bg-[#120D0A]/70 p-4 rounded-2xl border border-[#E59A2B]/15">
+                            ${f.synopsis}
+                        </p>
+
+                        <!-- Behind-the-scenes Trivia -->
+                        <div class="p-3.5 rounded-2xl bg-[#E59A2B]/10 border border-[#E59A2B]/35 text-xs text-[#F3EAD8]">
+                            <strong class="text-[#F6C453]">🎞️ Arxiv & Suratga olish sirlari:</strong> ${f.trivia}
+                        </div>
+
+                        <!-- Simulated Interactive Storyboard / Trailer Preview -->
+                        <div class="bg-[#120D0A] rounded-2xl p-4 border border-[#F6C453]/30 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="font-mono-reel text-xs uppercase text-[#F6C453]">▶ Interaktiv Kadrlar / Treyler Stori-bordi</span>
+                                <div class="flex gap-1.5">
+                                    ${f.frames.map((_, idx) => `
+                                        <button onclick="selectStoryboardFrame(${f.id}, ${idx})"
+                                            class="px-2.5 py-0.5 rounded font-mono-reel text-[11px] ${idx === 0 ? 'bg-[#F6C453] text-[#120D0A] font-bold' : 'bg-[#241A14] text-[#D7C6AA]'}">
+                                            Kadr ${idx + 1}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <div id="storyboard-stage" class="rounded-xl bg-[#1D1510] p-4 border border-[#E59A2B]/20 min-h-[76px] flex items-center gap-3 storyboard-animate">
+                                <span class="text-2xl">🎬</span>
+                                <p id="storyboard-caption" class="font-editorial italic text-lg text-[#F6C453]">${f.frames[0]}</p>
+                            </div>
+                        </div>
+
+                        <!-- Inspector Action Buttons -->
+                        <div class="flex flex-wrap gap-3 pt-2">
+                            <button onclick="toggleWatchlist(${f.id})" class="px-5 py-3 rounded-xl btn-amber text-xs sm:text-sm">
+                                ${isSaved ? "✓ Ko'rish ro'yxatida" : "+ Ko'rish ro'yxatiga qo'shish"}
+                            </button>
+                            <button onclick="toggleWatched(${f.id})"
+                                class="px-5 py-3 rounded-xl bg-[#120D0A] hover:bg-[#2A1D15] border border-[#F6C453]/40 text-xs sm:text-sm font-semibold text-[#F3EAD8]">
+                                ${isWatched ? "✓ Ko'rilgan film" : "✓ Ko'rdim deb belgilash"}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const modal = document.getElementById('inspector-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function selectStoryboardFrame(filmId, idx) {
+            const f = FILMS.find(x => x.id === filmId);
+            if (!f || !f.frames[idx]) return;
+            document.getElementById('storyboard-caption').textContent = f.frames[idx];
+            const stage = document.getElementById('storyboard-stage');
+            stage.classList.remove('storyboard-animate');
+            void stage.offsetWidth;
+            stage.classList.add('storyboard-animate');
+        }
+
+        function closeFilmInspector() {
+            const modal = document.getElementById('inspector-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        /* ==========================================================================
+           6. SCREENING SCHEDULE, SEAT PICKER & VINTAGE TICKET STUB
+           ========================================================================== */
+        function renderScreeningsList() {
+            const h1Wrap = document.getElementById('hall1-screenings');
+            const h2Wrap = document.getElementById('hall2-screenings');
+
+            const h1Items = SCREENINGS.filter(s => s.hall.includes('Zal 1'));
+            const h2Items = SCREENINGS.filter(s => s.hall.includes('Zal 2'));
+
+            const makeBtn = (sc) => {
+                const film = FILMS.find(f => f.id === sc.filmId);
+                const isActive = sc.id === activeScreeningId;
+                return `
+                    <button onclick="pickScreening('${sc.id}')"
+                        class="p-3 rounded-xl border text-left transition ${isActive ? 'bg-[#F6C453] text-[#120D0A] border-[#F6C453] font-bold' : 'bg-[#120D0A] border-[#E59A2B]/25 text-[#F3EAD8] hover:border-[#F6C453]'}">
+                        <div class="font-mono-reel text-xs font-bold">${sc.time}</div>
+                        <div class="text-xs truncate mt-0.5">${film ? film.title : ''}</div>
+                    </button>
+                `;
+            };
+
+            h1Wrap.innerHTML = h1Items.map(makeBtn).join('');
+            h2Wrap.innerHTML = h2Items.map(makeBtn).join('');
+        }
+
+        function pickScreening(id) {
+            activeScreeningId = id;
+            chosenCinemaSeats = [];
+            renderScreeningsList();
+            renderCinemaSeatMap();
+            updateCinemaTotalText();
+        }
+
+        function renderCinemaSeatMap() {
+            const sc = SCREENINGS.find(s => s.id === activeScreeningId) || SCREENINGS[0];
+            const film = FILMS.find(f => f.id === sc.filmId);
+
+            document.getElementById('banner-hall-time').textContent = `${sc.hall.toUpperCase()} • ${sc.time}`;
+            document.getElementById('banner-film-title').textContent = film ? film.title : '';
+            document.getElementById('banner-seat-price').textContent = `Chipta: ${sc.price.toLocaleString('ru-RU')} so'm`;
+
+            const rows = ['A', 'B', 'C', 'D', 'E', 'F'];
+            const grid = document.getElementById('cinema-seats-grid');
+
+            grid.innerHTML = rows.map(r => `
+                <div class="flex items-center justify-center gap-1.5">
+                    <span class="w-4 font-mono-reel text-[11px] text-[#9C8B74]">${r}</span>
+                    ${[1, 2, 3, 4, 5, 6, 7, 8].map(num => {
+                        const code = `${r}${num}`;
+                        const isTaken = sc.taken.includes(code);
+                        const isPicked = chosenCinemaSeats.includes(code);
+                        const cls = isTaken
+                            ? 'taken'
+                            : isPicked
+                                ? 'open picked'
+                                : 'open bg-[#120D0A] border-[#E59A2B]/30 text-[#F3EAD8]';
+                        return `
+                            <button type="button" ${isTaken ? 'disabled' : `onclick="toggleCinemaSeat('${code}')"`}
+                                class="cinema-seat ${cls} w-8 h-8 rounded-lg border font-mono-reel text-[11px]">
+                                ${num}
+                            </button>`;
+                    }).join('')}
+                </div>
+            `).join('');
+        }
+
+        function toggleCinemaSeat(code) {
+            const idx = chosenCinemaSeats.indexOf(code);
+            if (idx > -1) chosenCinemaSeats.splice(idx, 1);
+            else {
+                if (chosenCinemaSeats.length >= 6) {
+                    showToast("Bir seansda maksimal 6 ta joy tanlash mumkin");
+                    return;
+                }
+                chosenCinemaSeats.push(code);
+            }
+            renderCinemaSeatMap();
+            updateCinemaTotalText();
+        }
+
+        function selectCombo(id, price, label, btn) {
+            selectedCombo = { id, price, label };
+            document.querySelectorAll('.combo-btn').forEach(b => {
+                b.className = 'combo-btn p-2.5 rounded-xl bg-[#1D1510] border border-[#E59A2B]/25 text-[#F3EAD8] text-left';
+            });
+            btn.className = 'combo-btn active p-2.5 rounded-xl bg-[#F6C453] text-[#120D0A] font-bold text-left';
+            updateCinemaTotalText();
+        }
+
+        function getCinemaTotalUZS() {
+            const sc = SCREENINGS.find(s => s.id === activeScreeningId) || SCREENINGS[0];
+            if (chosenCinemaSeats.length === 0) return 0;
+            return (chosenCinemaSeats.length * sc.price) + selectedCombo.price;
+        }
+
+        function updateCinemaTotalText() {
+            const total = getCinemaTotalUZS();
+            const seatsStr = chosenCinemaSeats.length > 0 ? chosenCinemaSeats.join(', ') : 'hali tanlanmagan';
+            document.getElementById('selected-cinema-seats-text').textContent =
+                `Joylar: ${seatsStr} • Jami: ${total.toLocaleString('ru-RU')} so'm`;
+        }
+
+        function issueCinemaTicketStub() {
+            if (chosenCinemaSeats.length === 0) {
+                showToast("Iltimos, avval kinoteatr zalidan kamida 1 ta o'rindiq tanlang!");
+                return;
+            }
+            const sc = SCREENINGS.find(s => s.id === activeScreeningId);
+            const film = FILMS.find(f => f.id === sc.filmId);
+            const viewer = document.getElementById('viewer-name-input').value.trim() || "Kino-Kult Mehmoni";
+            const total = getCinemaTotalUZS();
+            const code = '#KK-' + Math.floor(1000 + Math.random() * 9000);
+
+            document.getElementById('stub-code').textContent = code;
+            document.getElementById('stub-film').textContent = film.title;
+            document.getElementById('stub-hall-time').textContent = `${sc.hall} • ${sc.time}`;
+            document.getElementById('stub-seats').textContent = chosenCinemaSeats.join(', ');
+            document.getElementById('stub-viewer').textContent = viewer;
+            document.getElementById('stub-combo').textContent = selectedCombo.label;
+            document.getElementById('stub-total').textContent = total.toLocaleString('ru-RU') + " so'm";
+
+            // Mark seats as taken in current session & log in passport
+            sc.taken.push(...chosenCinemaSeats);
+            passport.tickets.unshift({
+                code,
+                filmTitle: film.title,
+                hall: sc.hall,
+                time: sc.time,
+                seats: chosenCinemaSeats.join(', '),
+                total
+            });
+            chosenCinemaSeats = [];
+            savePassport();
+            renderCinemaSeatMap();
+            updateCinemaTotalText();
+
+            const modal = document.getElementById('ticket-stub-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            showToast("Chipta koreshogi tayyorlandi va Kinopasportga saqlandi!");
+        }
+
+        function closeTicketStubModal() {
+            const modal = document.getElementById('ticket-stub-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openPassportModal() {
+            const body = document.getElementById('passport-modal-body');
+            const watchedFilms = passport.watched.map(id => FILMS.find(f => f.id === id)).filter(Boolean);
+            const savedFilms = passport.watchlist.map(id => FILMS.find(f => f.id === id)).filter(Boolean);
+
+            body.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-[#120D0A] p-4 rounded-2xl border border-[#E59A2B]/25">
+                        <h4 class="font-bold text-sm text-[#F6C453] mb-2">📌 Ko'rish Ro'yxati (${savedFilms.length})</h4>
+                        ${savedFilms.length ? savedFilms.map(f => `
+                            <div class="flex items-center justify-between py-1.5 border-b border-white/5 text-xs">
+                                <span>${f.title} (${f.year})</span>
+                                <button onclick="openFilmInspector(${f.id}); closePassportModal();" class="text-[#F6C453] underline">Ochish</button>
+                            </div>
+                        `).join('') : '<p class="text-xs text-[#9C8B74]">Bo\'sh</p>'}
+                    </div>
+
+                    <div class="bg-[#120D0A] p-4 rounded-2xl border border-[#E59A2B]/25">
+                        <h4 class="font-bold text-sm text-emerald-400 mb-2">✓ Ko'rilgan Filmlar (${watchedFilms.length})</h4>
+                        ${watchedFilms.length ? watchedFilms.map(f => `
+                            <div class="flex items-center justify-between py-1.5 border-b border-white/5 text-xs">
+                                <span>${f.title}</span>
+                                <span class="font-mono-reel text-[#F6C453]">${'★'.repeat(passport.ratings[f.id] || 4)}</span>
+                            </div>
+                        `).join('') : '<p class="text-xs text-[#9C8B74]">Hali ko\'rilgan film belgilanmagan</p>'}
+                    </div>
+                </div>
+
+                <div class="bg-[#120D0A] p-4 rounded-2xl border border-[#E59A2B]/25">
+                    <h4 class="font-bold text-sm text-[#F6C453] mb-2">🎟️ Bron Qilingan Chiptalar (${passport.tickets.length})</h4>
+                    ${passport.tickets.length ? passport.tickets.map(tk => `
+                        <div class="p-3 rounded-xl bg-[#1D1510] border border-[#E59A2B]/20 flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
+                            <div>
+                                <strong class="text-[#F3EAD8]">${tk.filmTitle}</strong> — <span class="text-[#D7C6AA]">${tk.hall} (${tk.time})</span>
+                            </div>
+                            <div class="font-mono-reel text-[#F6C453]">${tk.code} • Joy: ${tk.seats}</div>
+                        </div>
+                    `).join('') : '<p class="text-xs text-[#9C8B74]">Hali chipta olinmagan</p>'}
+                </div>
+            `;
+
+            const modal = document.getElementById('passport-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePassportModal() {
+            const modal = document.getElementById('passport-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        /* ==========================================================================
+           7. FILM CURATOR AI ASSISTANT ("KINOSHUNOS AI")
+           ========================================================================== */
+        function toggleCuratorChat() {
+            document.getElementById('curator-chat-box').classList.toggle('hidden');
+        }
+
+        function askCurator(q) {
+            document.getElementById('curator-input').value = q;
+            handleCuratorSubmit(new Event('submit'));
+        }
+
+        function highlightFilmInCatalog(filmId) {
+            highlightedFilmId = filmId;
+            currentGenre = 'Barchasi';
+            document.querySelectorAll('.genre-pill').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-genre') === 'Barchasi');
+            });
+            filterFilms();
+            const el = document.getElementById(`film-card-${filmId}`);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function handleCuratorSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('curator-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const box = document.getElementById('curator-messages');
+            box.innerHTML += `
+                <div class="p-2.5 rounded-2xl rounded-tr-none bg-[#F6C453] text-[#120D0A] font-semibold ml-8">
+                    ${text}
+                </div>
+            `;
+            input.value = '';
+
+            const q = text.toLowerCase();
+            let recFilm = FILMS[0];
+            let reply = "";
+
+            if (q.includes('kosmos') || q.includes('fantastika') || q.includes('yulduz')) {
+                recFilm = FILMS.find(f => f.id === 2);
+                reply = `🚀 Kosmik ilmiy fantastika muxlislari uchun eng zo'r tanlov — <b>“${recFilm.title}” (${recFilm.year})</b>. Dolby Atmos ovozi va vaqt paradoksi syujeti sizni befarq qoldirmaydi.`;
+            } else if (q.includes('ekshn') || q.includes('sport') || q.includes('boks') || q.includes('poyga')) {
+                recFilm = FILMS.find(f => f.id === 3);
+                reply = `🥊 Yuqori adrenalin va sport ruhi uchun <b>“${recFilm.title}” (${recFilm.year})</b> filmini tavsiya etaman!`;
+            } else if (q.includes('triller') || q.includes('poyezd') || q.includes('sir')) {
+                recFilm = FILMS.find(f => f.id === 4);
+                reply = `🕵️ Sirli va keskin triller istaganlar uchun 1998-yilgi restavratsiya qilingan <b>“${recFilm.title}”</b> klassikasini tavsiya qilaman.`;
+            } else {
+                recFilm = FILMS.find(f => f.id === 1);
+                reply = `🎭 Chuqur badiiy muhit va ta'sirchan drama uchun <b>“${recFilm.title}” (${recFilm.year})</b> filmini ko'rishni maslahat beraman.`;
+            }
+
+            highlightFilmInCatalog(recFilm.id);
+
+            setTimeout(() => {
+                box.innerHTML += `
+                    <div class="p-3 rounded-2xl rounded-tl-none bg-[#241A14] border border-[#E59A2B]/30 text-[#F3EAD8] mr-5 space-y-2">
+                        <div>${reply}</div>
+                        <button onclick="openFilmInspector(${recFilm.id})" class="px-2.5 py-1 rounded-lg bg-[#F6C453] text-[#120D0A] font-bold text-[11px]">
+                            “${recFilm.title}” ni ochish →
+                        </button>
+                    </div>
+                `;
+                box.scrollTop = box.scrollHeight;
+            }, 240);
+        }
+
+        /* ==========================================================================
+           8. TOAST & INITIALIZATION
+           ========================================================================== */
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            const div = document.createElement('div');
+            div.className = 'px-4 py-2.5 rounded-xl bg-[#241A14] border border-[#F6C453]/50 text-xs text-[#F3EAD8] shadow-2xl flex items-center gap-2 animate-fade-up';
+            div.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#F6C453]"></span><span>${msg}</span>`;
+            box.appendChild(div);
+            setTimeout(() => {
+                div.style.opacity = '0';
+                div.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => div.remove(), 300);
+            }, 2500);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            filterFilms();
+            renderScreeningsList();
+            renderCinemaSeatMap();
+            updateCinemaTotalText();
+            updatePassportUI();
+        });
+    </script>
+</body>
+</html>
